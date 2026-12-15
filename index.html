@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>털 색깔별 고양이 도감</title>
+
+  <script src="https://code.jquery.com/jquery-4.0.0.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+  <style>
+    body {
+      font-family: sans-serif;
+      background-color: #fff9f0;
+      margin: 30px;
+    }
+
+    h1 {
+      color: #594435;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 5px;
+      background-color: #e9d5bf;
+      cursor: pointer;
+      margin: 5px;
+    }
+
+    button:hover {
+      background-color: #d4b89c;
+    }
+
+    #search {
+      width: 250px;
+      max-width: 90%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    #list {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .card {
+      text-align: center;
+      background-color: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px #00000015;
+    }
+
+    .card img {
+      width: 200px;
+      height: 250px;
+      object-fit: cover;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    #detail {
+      display: none;
+      background-color: white;
+      margin-top: 30px;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .swiper {
+      width: 400px;
+      max-width: 100%;
+      height: 400px;
+    }
+
+    .swiper-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    #status {
+      color: #777;
+    }
+
+    #guide {
+      display: none;
+      background-color: white;
+      padding: 15px;
+      border-radius: 8px;
+    }
+
+    #message {
+      color: #92633d;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>털 색깔별 고양이 도감</h1>
+
+  <input type="text" id="search"
+    placeholder="털 색깔을 검색하세요 (예: 치즈)">
+
+  <button id="showAll">전체 보기</button>
+
+  <button id="showFavorites">
+    ♥ 즐겨찾기 (<span id="favoriteCount">0</span>)
+  </button>
+
+  <button id="guideButton">이용 안내</button>
+
+  <div id="guide">
+    고양이 사진을 클릭하면 상세 정보와
+    여러 장의 사진을 확인할 수 있습니다.
+    마음에 드는 고양이는 즐겨찾기에 추가하세요.
+  </div>
+
+  <p id="status"></p>
+  <p id="message" role="status"></p>
+
+  <div id="list"></div>
+
+  <div id="detail">
+
+    <h2 id="detailName"></h2>
+
+    <div class="swiper mySwiper">
+
+      <div class="swiper-wrapper" id="slideList"></div>
+
+      <div class="swiper-button-next"></div>
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-pagination"></div>
+
+    </div>
+
+    <p id="description"></p>
+
+    <button id="closeDetail">닫기</button>
+
+  </div>
+
+  <script>
+
+    let allCats = [];
+    let favorites = [];
+    let swiper = null;
+    let favoriteMode = false;
+    let loaded = false;
+
+    const descriptions = {
+      "치즈": "주황색 계열의 털이 특징입니다.",
+      "흰색": "흰색 계열의 털이 특징입니다.",
+      "턱시도": "검은색과 흰색의 조합이 턱시도를 입은 것처럼 보이는 고양이입니다."
+    };
+
+    $(document).ready(function () {
+
+      try {
+
+        const saved = JSON.parse(
+          localStorage.getItem('favorites') || '[]'
+        );
+
+        if (Array.isArray(saved)) {
+          favorites = saved;
+        }
+
+      } catch (error) {
+        favorites = [];
+      }
+
+      updateFavoriteCount();
+
+      loadCats();
+
+      $('#search').on('input', function () {
+        filterCats();
+      });
+
+      $('#showAll').on('click', function () {
+
+        favoriteMode = false;
+
+        $('#search').val('');
+
+        filterCats();
+
+      });
+
+      $('#showFavorites').on('click', function () {
+
+        favoriteMode = true;
+
+        $('#search').val('');
+
+        filterCats();
+
+      });
+
+      $('#list').on('click', '.catImage', function () {
+
+        const id = Number($(this).attr('data-id'));
+
+        showDetail(id);
+
+      });
+
+      $('#list').on('click', '.favoriteButton', function () {
+
+        const id = Number($(this).attr('data-id'));
+
+        toggleFavorite(id);
+
+      });
+
+      $('#closeDetail').on('click', function () {
+
+        $('#detail').slideUp(300);
+
+      });
+
+      $('#guideButton').on('click', function () {
+
+        $('#guide').stop(true, true).slideToggle(300);
+
+      });
+
+    });
+
+
+    async function loadCats() {
+
+      $('#status').text('불러오는 중...');
+
+      try {
+
+        const response = await axios.get('./cats.json');
+
+        allCats = response.data;
+        loaded = true;
+
+        filterCats();
+
+      } catch (error) {
+
+        console.log(error);
+
+        $('#status').text('데이터를 불러오지 못했습니다.');
+
+      }
+    }
+
+
+    function filterCats() {
+
+      if (!loaded) return;
+
+      const word = $('#search').val().trim();
+
+      const result = allCats.filter(function (cat) {
+
+        const match =
+          cat.color.includes(word) ||
+          cat.name.includes(word);
+
+        if (favoriteMode) {
+
+          return match && favorites.includes(cat.id);
+
+        }
+
+        return match;
+
+      });
+
+      renderCats(result);
+
+    }
+
+
+    function renderCats(cats) {
+
+      $('#list').empty();
+
+      if (cats.length === 0) {
+
+        $('#status').text('검색 결과가 없습니다.');
+
+        return;
+
+      }
+
+      $('#status').text(cats.length + '마리의 고양이');
+
+      for (let i = 0; i < cats.length; i++) {
+
+        const cat = cats[i];
+
+        const card = $('<div>').addClass('card');
+
+        const image = $('<img>').addClass('catImage').attr({
+          'src': cat.image,
+          'alt': cat.name,
+          'data-id': cat.id
+        });
+
+        const name = $('<p>').text(
+          cat.name + ' (' + cat.color + ')'
+        );
+
+        const button = $('<button>')
+          .addClass('favoriteButton')
+          .attr('data-id', cat.id);
+
+        if (favorites.includes(cat.id)) {
+
+          button.text('♥ 즐겨찾기 삭제');
+
+        } else {
+
+          button.text('♡ 즐겨찾기 추가');
+
+        }
+
+        card.append(image);
+        card.append(name);
+        card.append(button);
+
+        $('#list').append(card);
+
+      }
+    }
+
+
+    function showDetail(id) {
+
+      const cat = allCats.find(function (item) {
+
+        return item.id === id;
+
+      });
+
+      if (!cat) return;
+
+      $('#detailName').text(cat.name);
+
+      $('#description').text(
+        descriptions[cat.color] || '등록된 설명이 없습니다.'
+      );
+
+      if (swiper) {
+
+        swiper.destroy(true, true);
+
+      }
+
+      $('#slideList').empty();
+
+      for (let i = 0; i < cat.images.length; i++) {
+
+        const slide = $('<div>').addClass('swiper-slide');
+
+        const image = $('<img>').attr({
+          'src': cat.images[i],
+          'alt': cat.name + ' 사진 ' + (i + 1)
+        });
+
+        slide.append(image);
+
+        $('#slideList').append(slide);
+
+      }
+
+      $('#detail').stop(true, true).show();
+
+      swiper = new Swiper('.mySwiper', {
+
+        loop: cat.images.length > 1,
+
+        autoplay: {
+          delay: 3000,
+          disableOnInteraction: false
+        },
+
+        pagination: {
+          el: '.swiper-pagination',
+          clickable: true
+        },
+
+        navigation: {
+          nextEl: '.swiper-button-next',
+          prevEl: '.swiper-button-prev'
+        }
+
+      });
+
+      $('#detail')[0].scrollIntoView({
+        behavior: 'smooth'
+      });
+
+    }
+
+
+    function toggleFavorite(id) {
+
+      if (favorites.includes(id)) {
+
+        favorites = favorites.filter(function (item) {
+
+          return item !== id;
+
+        });
+
+        $('#message').text('즐겨찾기에서 삭제했습니다.');
+
+      } else {
+
+        favorites.push(id);
+
+        $('#message').text('즐겨찾기에 추가했습니다.');
+
+      }
+
+      try {
+
+        localStorage.setItem(
+          'favorites',
+          JSON.stringify(favorites)
+        );
+
+      } catch (error) {
+
+        $('#message').text('즐겨찾기 저장에 실패했습니다.');
+
+      }
+
+      updateFavoriteCount();
+
+      filterCats();
+
+    }
+
+
+    function updateFavoriteCount() {
+
+      $('#favoriteCount').text(favorites.length);
+
+    }
+
+  </script>
+
+</body>
+</html>
