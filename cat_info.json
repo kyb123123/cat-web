@@ -1,0 +1,81 @@
+
+[
+    {
+        "id": 1,
+        "name": "화이트 페르시안",
+        "color": "흰색",
+        "breed": "페르시안",
+        "image": "./img/white_cat.jpg",
+        "images": [
+            "./img/white_cat.jpg",
+            "./img/white_cat.jpg",
+            "./img/white_cat.jpg"
+        ],
+        "description": "풍성하고 긴 흰색 털과 둥근 얼굴이 특징인 고양이입니다."
+    },
+    {
+        "id": 2,
+        "name": "블랙 숏헤어",
+        "color": "검은색",
+        "breed": "코리안 숏헤어",
+        "image": "./img/black_cat.jpg",
+        "images": [
+            "./img/black_cat.jpg",
+            "./img/black_cat.jpg",
+            "./img/black_cat.jpg"
+        ],
+        "description": "윤기 나는 검은색 털이 특징인 고양이입니다."
+    },
+    {
+        "id": 3,
+        "name": "그레이 러시안블루",
+        "color": "회색",
+        "breed": "러시안블루",
+        "image": "./img/gray_cat.jpg",
+        "images": [
+            "./img/gray_cat.jpg",
+            "./img/gray_cat.jpg",
+            "./img/gray_cat.jpg"
+        ],
+        "description": "은빛이 도는 회색 털과 푸른 눈이 특징입니다."
+    },
+    {
+        "id": 4,
+        "name": "브라운 태비",
+        "color": "갈색",
+        "breed": "아메리칸 숏헤어",
+        "image": "./img/brown_cat.jpg",
+        "images": [
+            "./img/brown_cat.jpg",
+            "./img/brown_cat.jpg",
+            "./img/brown_cat.jpg"
+        ],
+        "description": "갈색 바탕에 줄무늬가 있는 털이 특징입니다."
+    },
+    {
+        "id": 5,
+        "name": "치즈 태비",
+        "color": "치즈색",
+        "breed": "코리안 숏헤어",
+        "image": "./img/orange_cat.jpg",
+        "images": [
+            "./img/orange_cat.jpg",
+            "./img/orange_cat.jpg",
+            "./img/orange_cat.jpg"
+        ],
+        "description": "주황색과 노란색 계열의 털을 가진 고양이입니다."
+    },
+    {
+        "id": 6,
+        "name": "삼색 고양이",
+        "color": "삼색",
+        "breed": "코리안 숏헤어",
+        "image": "./img/three_color_cat.jpg",
+        "images": [
+            "./img/three_color_cat.jpg",
+            "./img/three_color_cat.jpg",
+            "./img/three_color_cat.jpg"
+        ],
+        "description": "흰색, 검은색, 주황색이 함께 나타나는 고양이입니다."
+    }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1,
+    "name": "치즈냥이",
+    "color": "치즈",
+    "image": "./img/cheese1.jpeg",
+    "images": [
+      "./img/cheese1.jpeg",
+      "./img/cheese2.jpeg",
+      "./img/cheese3.jpeg"
+    ]
+  },
+  {
+    "id": 2,
+    "name": "흰색냥이",
+    "color": "흰색",
+    "image": "./img/white1.jpeg",
+    "images": [
+      "./img/white1.jpeg",
+      "./img/white2.jpeg",
+      "./img/white3.jpeg"
+    ]
+  },
+  {
+    "id": 3,
+    "name": "턱시도냥이",
+    "color": "턱시도",
+    "image": "./img/tuxedo1.jpeg",
+    "images": [
+      "./img/tuxedo1.jpeg",
+      "./img/tuxedo2.jpeg",
+      "./img/tuxedo3.jpeg"
+    ]
+  }
+]
